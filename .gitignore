@@ -1,0 +1,5 @@
+RE-UE4SS/
+build/
+.vscode
+.env
+*.exe
