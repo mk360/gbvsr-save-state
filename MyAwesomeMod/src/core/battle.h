@@ -1,7 +1,7 @@
 #pragma once
 
-#include "core/bitmask.h"
-#include "core/struct_util.h"
+#include "bitmask.h"
+#include "struct_util.h"
 
 enum EnableFlag : uint32_t
 {
@@ -276,7 +276,7 @@ struct Character : public Entity
 	FIELD(0xDD50, ActionID, action_id);
 	FIELD(0xEA34, int32_t, slowdown_remaining);
 	ARRAY_FIELD(0xEBF0, Skill[8], skills);
-	FIELD(0xF04C, uint32_t, meter);
+	FIELD(0xF04C, int32_t, meter);
 	FIELD(0x10B170, uint32_t, combo_damage);
 	// 2AEABDF7AD4
 

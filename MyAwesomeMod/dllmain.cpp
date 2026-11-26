@@ -41,29 +41,35 @@ void update_battle(AREDGameState_Battle *game_state, float delta_time)
 
     if (is_allowed())
     {
-        if (just_pressed(VK_F7))
-        {
-            printf("Character 1: %p\n", (void *)game_state->battle->teams[0].main_player_object);
-            printf("Character 2: %p\n", (void *)game_state->battle->teams[1].main_player_object);
-            print_pawn_locations();
-            printf("Character IDs: %d and %d\n", game_state->battle->teams[0].main_player_object->character_id, game_state->battle->teams[1].main_player_object->character_id);
-            for (int i = 0; i < 8; i++) {
-                printf("Cooldown #%d: %d frames remaining\n", i, game_state->battle->teams[0].main_player_object->skills[i].cooldown_remaining);
+        try {
+            if (just_pressed(VK_F7))
+            {
+                printf("Character 1: %p\n", (void *)game_state->battle->teams[0].main_player_object);
+                printf("Character 2: %p\n", (void *)game_state->battle->teams[1].main_player_object);
+                print_pawn_locations();
+                printf("Character IDs: %d and %d\n", game_state->battle->teams[0].main_player_object->character_id, game_state->battle->teams[1].main_player_object->character_id);
+                for (int i = 0; i < 8; i++) {
+                    printf("Cooldown #%d: %d frames remaining\n", i, game_state->battle->teams[0].main_player_object->skills[i].cooldown_remaining);
+                }
+                dump_characters(game_state);
+                // save state
+                // save_state(x);
+            // }
+            // if (just_pressed(VK_F8)) {
+                // load_state(x);
+                // load state
+            // }
             }
-            dump_characters(game_state);
-            // save state
-            // save_state(x);
-        // }
-        // if (just_pressed(VK_F8)) {
-            // load_state(x);
-            // load state
-        // }
+            if (just_pressed(VK_F4)) {
+                printf("dumping.... probably\n");
+                save_state_json(game_state);
+            }
+            if (just_pressed(VK_F5)) load_state_json(game_state);
+        } catch (const std::exception& e)
+        {
+            std::string what = e.what();
+            RC::Output::send(STR("[MyMod] exception: {}\n"), std::wstring(what.begin(), what.end()));
         }
-        if (just_pressed(VK_F4)) {
-            printf("dumping.... probably\n");
-            save_state_json(game_state);
-        }
-        if (just_pressed(VK_F5)) load_state_json(game_state);
 	}
 }
 

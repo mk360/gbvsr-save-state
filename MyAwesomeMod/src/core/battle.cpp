@@ -1,6 +1,6 @@
 #include <numbers>
 
-#include "core/battle.h"
+#include "battle.h"
 
 // credit: https://github.com/agersant/gbvsr-frame-meter
 

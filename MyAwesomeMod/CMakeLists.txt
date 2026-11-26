@@ -11,6 +11,7 @@ add_library(${TARGET} SHARED
     dllmain.cpp
     src/game.cpp
     src/native_addrs.cpp
+    src/core/battle.cpp
     src/dump.cpp
     src/save_state_json.cpp
 )

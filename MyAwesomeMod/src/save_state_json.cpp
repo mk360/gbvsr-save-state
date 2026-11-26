@@ -13,7 +13,7 @@
 #include <vector>
 #include <Unreal/UObjectGlobals.hpp>
 #include <Unreal/UObject.hpp>
-#include "battle.h"
+#include "core/battle.h"
 #include <Unreal/UFunction.hpp>
 #include <DynamicOutput/DynamicOutput.hpp>
 
@@ -108,7 +108,7 @@ namespace
     }
 
     template <typename T>
-    void assign(T& dst, int64_t value)
+    void assign(T& dst, uint64_t value)
     {
         dst = static_cast<T>(static_cast<storage_t<T>>(value));
     }
@@ -117,6 +117,9 @@ namespace
     {
         int64_t action_id = 0;
         int64_t slowdown_remaining = 0;
+        int32_t position_x = 0;
+        int32_t position_y = 0;
+        int32_t meter = 0;
         std::array<int32_t, SKILL_COUNT * SKILL_FIELD_COUNT> skills{};
     };
 } // namespace
@@ -137,11 +140,13 @@ bool save_state_json(AREDGameState_Battle* game_state)
             log(std::format("save failed: side {} has no character", t + 1));
             return false;
         }
-
+        
         json c;
         c["side"] = t + 1;
         c["hp"] = chr->hp;
-        c["combo_damage"] = chr->combo_damage;
+        c["meter"] = chr->meter;
+        c["position_x"] = chr->get_position_x();
+        c["position_y"] = chr->get_position_y();
         c["character_id"] = static_cast<int64_t>(chr->character_id);
         c["action_id"] = static_cast<int64_t>(chr->action_id);
         c["slowdown_remaining"] = static_cast<int64_t>(chr->slowdown_remaining);
@@ -256,7 +261,10 @@ bool load_state_json(AREDGameState_Battle* game_state)
         if (!get_int(c, "side", side, err, where) ||
             !get_int(c, "character_id", character_id, err, where) ||
             !get_int(c, "action_id", s.action_id, err, where) ||
-            !get_int(c, "slowdown_remaining", s.slowdown_remaining, err, where))
+            !get_int(c, "slowdown_remaining", s.slowdown_remaining, err, where)
+            // !get_int(c, "position_x", s.position_x, err, where) ||
+            // !get_int(c, "position_y", s.position_y, err, where)
+        )
         {
             log("load failed: " + err);
             return false;
@@ -280,6 +288,12 @@ bool load_state_json(AREDGameState_Battle* game_state)
         }
 
         const auto skills = c.find("skills");
+        const int32_t position_x = c.at("position_x");
+        const int32_t position_y = c.at("position_y");
+        const int32_t meter = c.at("meter");
+        s.position_x = position_x;
+        s.position_y = position_y;
+        s.meter = meter;
         if (skills == c.end() || !skills->is_array() || skills->size() != SKILL_COUNT)
         {
             log(std::format("load failed: {}.skills must be an array of {} entries", where, SKILL_COUNT));
@@ -322,6 +336,11 @@ bool load_state_json(AREDGameState_Battle* game_state)
         assign(chr->action_id, s.action_id);
         assign(chr->slowdown_remaining, s.slowdown_remaining);
         std::memcpy(&chr->skills[0], s.skills.data(), sizeof(s.skills));
+        printf("loaded position x: %d\n", s.position_x);
+        printf("loaded position y: %d\n", s.position_y);
+        assign(chr->offfset_x, s.position_x);
+        assign(chr->offfset_y, s.position_y);
+        assign(chr->meter, s.meter);
     }
 
     log(std::format("loaded from {}", STATE_PATH));
