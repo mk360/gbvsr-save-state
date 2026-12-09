@@ -242,6 +242,7 @@ struct Entity
 	FIELD(0x44FC, int32_t, pushbox_top);
 	FIELD(0x4500, int32_t, pushbox_bottom);
 	ARRAY_FIELD(0x4048, char[20], action_name);
+	ARRAY_FIELD(0x4050, char[20], character_action_name);
 
 	int32_t get_position_x() const;
 	int32_t get_position_y() const;
@@ -279,6 +280,21 @@ struct Character : public Entity
 	FIELD(0xF04C, int32_t, meter);
 	FIELD(0x10B170, uint32_t, combo_damage);
 	// 2AEABDF7AD4
+	FIELD(0x528, int32_t, prev_position_x);
+	FIELD(0x52C, int32_t, prev_position_y);
+	FIELD(0x548, int32_t, velocity_x);
+	FIELD(0x54C, int32_t, velocity_y);
+	FIELD(0x550, int32_t, gravity);
+	FIELD(0xF88, uint8_t*, script_base);          // constant per character
+	FIELD(0xF90, uint8_t*, script_ip);            // current position in the script
+	FIELD(0xF98, uint8_t*, action_script_start);  // start of the current action's script
+	ARRAY_FIELD(0xFA0, char[32], sprite_name);
+	ARRAY_FIELD(0x4030, char[32], prev_action_name);
+	ARRAY_FIELD(0x4050, char[32], action_name);
+	FIELD(0xFC0, int32_t, sprite_frame);          // frames into the current sprite (0 .. duration-1)
+	FIELD(0xFC4, int32_t, sprite_duration);       // current sprite length in frames
+	FIELD(0xFC8, int32_t, sprite_duration_b);     // always equal to sprite_duration so far
+	FIELD(0xFCC, int32_t, sprite_index);          // sprites shown in this action, starting at 1
 
 	bool can_walk() const;
 	bool can_attack() const;

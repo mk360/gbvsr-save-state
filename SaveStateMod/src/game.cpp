@@ -56,7 +56,7 @@ bool was_held(int32_t key)
 bool is_allowed()
 {
 	UREDGameCommon *game_instance = get_game_instance();
-	return game_instance && game_instance->game_mode == GameMode::TRAINING;
+	return game_instance && (game_instance->game_mode == GameMode::TRAINING);
 }
 
 bool is_replay_mode()

@@ -1,4 +1,4 @@
-set(TARGET MyAwesomeMod)
+set(TARGET SaveStateMod)
 
 include(FetchContent)
 FetchContent_Declare(nlohmann_json
@@ -21,6 +21,6 @@ target_link_libraries(${TARGET} PUBLIC UE4SS)
 target_link_libraries(${TARGET} PRIVATE nlohmann_json::nlohmann_json)
 
 # Copy the DLL to the game's mod directory after building (optional, adjust path as needed)
-# add_custom_command(TARGET ${TARGET} POST_BUILD
-#     COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:${TARGET}> "path/to/game/Binaries/Win64/Mods/${TARGET}/dlls/"
-# )
+add_custom_command(TARGET ${TARGET} POST_BUILD
+ COMMAND cmake -E copy $<TARGET_FILE:${TARGET}> "E:/SteamLibrary/steamapps/common/Granblue Fantasy Versus Rising/RED/Binaries/Win64/Mods/rich_presence/dlls"
+)

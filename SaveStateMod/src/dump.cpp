@@ -27,7 +27,6 @@ namespace
         }
     }
 
-    // How many bytes from `start` (up to `size`) are readable without a gap.
     std::size_t readable_span(const std::uint8_t* start, std::size_t size)
     {
         std::size_t total = 0;

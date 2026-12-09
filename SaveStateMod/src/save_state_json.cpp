@@ -120,6 +120,13 @@ namespace
         int32_t position_x = 0;
         int32_t position_y = 0;
         int32_t meter = 0;
+        int32_t hp = 0;
+        int32_t gravity = 0;
+        int32_t sprite_frame = 0;
+        int32_t sprite_duration = 0;
+        int32_t sprite_index = 0;
+        char sprite_name[32]{};
+        char action_name[32]{};
         std::array<int32_t, SKILL_COUNT * SKILL_FIELD_COUNT> skills{};
     };
 } // namespace
@@ -150,6 +157,10 @@ bool save_state_json(AREDGameState_Battle* game_state)
         c["character_id"] = static_cast<int64_t>(chr->character_id);
         c["action_id"] = static_cast<int64_t>(chr->action_id);
         c["slowdown_remaining"] = static_cast<int64_t>(chr->slowdown_remaining);
+        c["sprite_name"] = std::string(&chr->sprite_name[0], strnlen(&chr->sprite_name[0], 32));
+        c["sprite_frame"] = chr->sprite_frame;
+        c["sprite_index"] = chr->sprite_index;
+        c["action_name"] = std::string(&chr->action_name[0], strnlen(&chr->action_name[0], 32));
 
         json skills = json::array();
         const auto* raw = reinterpret_cast<const uint8_t*>(&chr->skills[0]);
@@ -293,6 +304,12 @@ bool load_state_json(AREDGameState_Battle* game_state)
         const int32_t meter = c.at("meter");
         s.position_x = position_x;
         s.position_y = position_y;
+        s.hp = c.at("hp");
+        memset(s.sprite_name, 0, sizeof(s.sprite_name));
+        const std::string& sprite_name = c.find("sprite_name")->get_ref<const std::string&>();
+        memcpy(s.sprite_name, sprite_name.data(), sprite_name.size());
+         const std::string& action_name = c.find("action_name")->get_ref<const std::string&>();
+        memcpy(s.action_name, action_name.data(), action_name.size());
         s.meter = meter;
         if (skills == c.end() || !skills->is_array() || skills->size() != SKILL_COUNT)
         {
@@ -341,6 +358,9 @@ bool load_state_json(AREDGameState_Battle* game_state)
         assign(chr->offfset_x, s.position_x);
         assign(chr->offfset_y, s.position_y);
         assign(chr->meter, s.meter);
+        assign(chr->hp, s.hp);
+        assign(chr->sprite_index, s.sprite_index);
+        assign(chr->sprite_frame, s.sprite_frame);
     }
 
     log(std::format("loaded from {}", STATE_PATH));

@@ -1,5 +1,6 @@
 RE-UE4SS/
 build/
+build_rpc/
 .vscode
 .env
 *.exe
