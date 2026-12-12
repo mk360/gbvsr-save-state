@@ -20,9 +20,62 @@ static int g_dump_seq = 0;
 #include <cstring>
 #include <vector>
 
+namespace pad_cmd
+{
+    constexpr uint16_t BTN_H    = 0x0040;
+    constexpr uint16_t BTN_U    = 0x0080;
+    constexpr uint16_t DIR_MASK = 0x000F;
+    constexpr uint16_t DIR_DOWN = 0x0002;
+
+    enum class Command { None, Save, Load };
+
+    struct SideState
+    {
+        bool     combo_held  = false;
+        uint16_t last_logged = 0xFFFF;
+    };
+    static SideState g_side[2];
+
+    uint16_t latest_pad_input(int side)
+    {
+        static const uintptr_t mgr = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)) + 0x5A12DA0;
+        auto* buf  = reinterpret_cast<const uint16_t*>(mgr + 0x768);
+        int   head = *reinterpret_cast<const int*>(mgr + 0x7C0 + side * 4);
+        return buf[side * 22 + (head + 21) % 22];
+    }
+
+    Command poll(int side)
+    {
+        constexpr uint16_t COMBO = BTN_H | BTN_U;
+        if (COMBO == 0) return Command::None;
+
+        const uint16_t in   = latest_pad_input(side);
+        const bool     held = (in & COMBO) == COMBO;
+        const bool     edge = held && !g_side[side].combo_held;
+        g_side[side].combo_held = held;
+        if (!edge) return Command::None;
+
+        const uint16_t dir = in & DIR_MASK;
+        if (dir == 0)               return Command::Save;
+        if (dir == DIR_DOWN)        return Command::Load;
+        return Command::None;
+    }
+
+    // Temporary: logs each new input value so you can read off the button bits.
+    void log_changes(int side)
+    {
+        const uint16_t in = latest_pad_input(side);
+        if (in != g_side[side].last_logged)
+        {
+            g_side[side].last_logged = in;
+            RC::Output::send(STR("[pad] side {} input {:04X}\n"), side, in);
+        }
+    }
+}
+
 namespace raw_test
 {
-    constexpr std::size_t RAW_SIZE = 0xF100;
+    constexpr std::size_t RAW_SIZE = 0x546A0;
 
     struct Side
     {
@@ -108,13 +161,19 @@ void update_battle(AREDGameState_Battle *game_state, float delta_time)
     if (is_allowed())
     {
         try {
-            if (just_pressed(VK_F1)) {
-                raw_save(game_state);
-                // coverage_report(game_state);
-            }
-            if (just_pressed(VK_F2)) {
-                raw_load(game_state);
-                // coverage_report(game_state);
+            for (int side = 0; side < 2; ++side)
+            {
+                // pad_cmd::log_changes(side);                 // remove once the bits are known
+                switch (pad_cmd::poll(side))
+                {
+                case pad_cmd::Command::Save:
+                    raw_save(game_state);
+                    break;
+                case pad_cmd::Command::Load:
+                    raw_load(game_state);
+                    break;
+                default: break;
+                }
             }
         } catch (const std::exception& e)
         {
@@ -139,7 +198,7 @@ std::unique_ptr<PLH::x64Detour> setup_detour(uint64_t callback, uint64_t *trampo
 			detour->hook();
 			return true;
 		},
-		[](SignatureContainer &self) {},
+		[](SignatureContainer ) {},
 	};
 	SinglePassScanner::SignatureContainerMap signature_containers = {
 		{ScanTarget::MainExe, {signature_container}},
@@ -158,9 +217,6 @@ public:
         ModVersion = STR("0.1");
         ModDescription = STR("A mod implementing Save States in GBVSR");
         ModAuthors = STR("TonionTheOnion");
-        // Do not change this unless you want to target a UE4SS version
-        // other than the one you're currently building with somehow.
-        //ModIntendedSDKVersion = STR("2.6");
     }
 
     ~SaveStateMod() override
