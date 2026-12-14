@@ -6,7 +6,6 @@
 #include "src/game.h"
 #include "src/dump.h"
 #include "Windows.h"
-#include "src/save_state_json.h"
 
 static std::unique_ptr<PLH::x64Detour> update_battle_detour = nullptr;
 static uint64_t update_battle_original;
