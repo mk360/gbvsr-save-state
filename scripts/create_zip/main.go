@@ -17,11 +17,13 @@ func main() {
 	dwmapi, _ := os.Open(os.Getenv("BUILT_DWMAPI_PATH"))
 	ue4ss_dll, _ := os.Open(os.Getenv("UE4SS_DLL_PATH"))
 	written_main_dll, _ := zip_writer.Create("Mods/TonionsSaveStateMod/dlls/main.dll")
+
 	io.Copy(written_main_dll, main_dll)
 	written_dwmapi, _ := zip_writer.Create("dwmapi.dll")
 	io.Copy(written_dwmapi, dwmapi)
 	written_ue4ss_dll, _ := zip_writer.Create("UE4SS.dll")
 	io.Copy(written_ue4ss_dll, ue4ss_dll)
+	zip_writer.Create("Mods/TonionsSaveStateMod/enabled.txt")
 	defer main_dll.Close()
 	defer dwmapi.Close()
 	defer ue4ss_dll.Close()
